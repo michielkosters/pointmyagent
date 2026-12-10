@@ -304,7 +304,7 @@ async function init() {
   els.submitBtn.href = `https://github.com/${repo}/edit/main/data/projects.json`;
 
   try {
-    const res = await fetch("data/projects.json");
+    const res = await fetch("data/projects.json", { cache: "no-cache" });
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
     state.projects = await res.json();
     populateFilters();
