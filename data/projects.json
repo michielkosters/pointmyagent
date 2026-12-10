@@ -70,5 +70,17 @@
     "incentive": "Cash Prize",
     "issue": 6,
     "added": "2026-12-09"
+  },
+  {
+    "id": "ecdlp-live",
+    "name": "ecdlp.live",
+    "url": "https://ecdlp.live/",
+    "description": "Live cryptography canary publishing daily drand-seeded Elliptic Curve Discrete Logarithm (ECDLP) challenges across bit-lengths, verified via cryptographic signature.",
+    "category": "Cryptography",
+    "verification": "Cryptographic Proof",
+    "participation": "Open Submission",
+    "incentive": "Attribution & Leaderboard",
+    "issue": 7,
+    "added": "2026-12-09"
   }
 ]
