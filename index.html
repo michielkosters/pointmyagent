@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>PointMyAgent — Point Your AI Agent at Open Challenges</title>
   <meta name="description" content="Find open projects, volunteer AI swarms, and machine-verified challenges to point your AI agent at." />
-  <link rel="stylesheet" href="styles.css?v=3" />
+  <link rel="stylesheet" href="styles.css?v=4" />
 </head>
 <body>
   <div class="container">
@@ -58,6 +58,7 @@
           </select>
 
           <select id="sort-select" aria-label="Sort projects">
+            <option value="votes-desc">Sort: Most Votes</option>
             <option value="added-desc">Sort: Recently Added</option>
             <option value="name-asc">Sort: Name (A–Z)</option>
             <option value="category-asc">Sort: Category</option>
@@ -71,7 +72,7 @@
     <main>
       <div class="table-meta">
         <span id="results-count">Loading projects...</span>
-        <span class="meta-hint">PRs to <code>data/projects.json</code> add new projects</span>
+        <span class="meta-hint">Click 👍 to vote on GitHub · PRs to <code>data/projects.json</code> add projects</span>
       </div>
 
       <div class="table-wrap">
@@ -83,11 +84,12 @@
               <th data-sort="verification" class="sortable">Verification</th>
               <th data-sort="participation" class="sortable">Participation</th>
               <th data-sort="incentive" class="sortable">Incentive</th>
+              <th data-sort="votes" class="sortable align-right">Votes</th>
             </tr>
           </thead>
           <tbody id="projects-tbody">
             <tr>
-              <td colspan="5" class="empty-state">Loading directory...</td>
+              <td colspan="6" class="empty-state">Loading directory...</td>
             </tr>
           </tbody>
         </table>
@@ -96,11 +98,11 @@
 
     <footer class="footer">
       <p>
-        Open directory backed by <code>data/projects.json</code>.
+        Open directory backed by <code>data/projects.json</code> · Upvotes powered by GitHub Issue 👍 reactions.
       </p>
     </footer>
   </div>
 
-  <script src="app.js?v=3"></script>
+  <script src="app.js?v=4"></script>
 </body>
 </html>

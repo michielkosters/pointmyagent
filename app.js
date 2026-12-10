@@ -1,11 +1,14 @@
 const STORAGE_KEY_THEME = "pointmyagent_theme_v1";
+const DEFAULT_GITHUB_REPO = "michielkosters/pointmyagent";
 
 const state = {
   projects: [],
+  issueVotes: {},
+  votesLoaded: false,
   search: "",
   category: "all",
   participation: "all",
-  sortBy: "added",
+  sortBy: "votes",
   sortDir: "desc",
   expandedIds: new Set(),
 };
@@ -103,6 +106,11 @@ function getFilteredAndSorted() {
 
   filtered.sort((a, b) => {
     const dir = state.sortDir === "asc" ? 1 : -1;
+    if (state.sortBy === "votes") {
+      const va = a.issue ? (state.issueVotes[a.issue] ?? -1) : -1;
+      const vb = b.issue ? (state.issueVotes[b.issue] ?? -1) : -1;
+      return (va - vb) * dir;
+    }
     if (state.sortBy === "added") {
       return String(a.added || "").localeCompare(String(b.added || "")) * dir;
     }
@@ -131,7 +139,7 @@ function renderTable() {
   if (items.length === 0) {
     els.tbody.innerHTML = `
       <tr>
-        <td colspan="5" class="empty-state">
+        <td colspan="6" class="empty-state">
           No projects match your current filters.
           <button type="button" id="reset-filters-btn" class="btn btn-ghost" style="margin-left: 0.5rem;">Reset filters</button>
         </td>
@@ -140,10 +148,18 @@ function renderTable() {
     return;
   }
 
+  const repo = getGitHubRepoSlug();
   els.tbody.innerHTML = items
     .map((p) => {
       const domain = getDomain(p.url);
       const isExpanded = state.expandedIds.has(p.id);
+      let votesHtml = `<span class="vote-muted">—</span>`;
+      if (p.issue) {
+        const issueUrl = `https://github.com/${repo}/issues/${p.issue}`;
+        const count = state.issueVotes[p.issue];
+        const label = state.votesLoaded && count !== undefined ? count : "Vote";
+        votesHtml = `<a class="vote-btn" href="${escapeHtml(issueUrl)}" target="_blank" rel="noopener noreferrer" title="Upvote with 👍 on GitHub Issue #${escapeHtml(p.issue)}">👍 <span>${escapeHtml(label)}</span></a>`;
+      }
 
       return `
         <tr>
@@ -158,6 +174,7 @@ function renderTable() {
           <td data-label="Verification">${escapeHtml(p.verification)}</td>
           <td data-label="Participation">${escapeHtml(p.participation)}</td>
           <td data-label="Incentive">${escapeHtml(p.incentive)}</td>
+          <td class="votes-cell" data-label="Votes">${votesHtml}</td>
         </tr>
       `;
     })
@@ -198,7 +215,7 @@ function bindEvents() {
         state.sortDir = state.sortDir === "asc" ? "desc" : "asc";
       } else {
         state.sortBy = key;
-        state.sortDir = "asc";
+        state.sortDir = key === "votes" ? "desc" : "asc";
       }
       const match = `${state.sortBy}-${state.sortDir}`;
       if ([...els.sortSelect.options].some((o) => o.value === match)) {
@@ -238,23 +255,40 @@ function bindEvents() {
   els.themeToggle.addEventListener("click", toggleTheme);
 }
 
-function detectGitHubRepoUrl() {
+function getGitHubRepoSlug() {
   const host = window.location.hostname;
-  if (!host.endsWith(".github.io")) return null;
+  if (!host.endsWith(".github.io")) return DEFAULT_GITHUB_REPO;
   const owner = host.replace(".github.io", "");
   const parts = window.location.pathname.split("/").filter(Boolean);
   const repo = parts[0] || `${owner}.github.io`;
-  return `https://github.com/${owner}/${repo}/edit/main/data/projects.json`;
+  return `${owner}/${repo}`;
+}
+
+async function fetchIssueVotes(repo) {
+  try {
+    const res = await fetch(
+      `https://api.github.com/repos/${repo}/issues?labels=project&state=open&per_page=100`,
+      { headers: { Accept: "application/vnd.github+json" } }
+    );
+    if (!res.ok) return;
+    const issues = await res.json();
+    for (const issue of issues) {
+      if (issue && typeof issue.number === "number") {
+        state.issueVotes[issue.number] = issue.reactions?.["+1"] ?? 0;
+      }
+    }
+    state.votesLoaded = true;
+  } catch {
+    // Graceful fallback if GitHub API is unreachable or rate-limited
+  }
 }
 
 async function init() {
   initTheme();
   bindEvents();
 
-  const ghEditUrl = detectGitHubRepoUrl();
-  if (ghEditUrl) {
-    els.submitBtn.href = ghEditUrl;
-  }
+  const repo = getGitHubRepoSlug();
+  els.submitBtn.href = `https://github.com/${repo}/edit/main/data/projects.json`;
 
   try {
     const res = await fetch("data/projects.json");
@@ -262,11 +296,14 @@ async function init() {
     state.projects = await res.json();
     populateFilters();
     renderTable();
+
+    await fetchIssueVotes(repo);
+    renderTable();
   } catch (err) {
     els.resultsCount.textContent = "Failed to load projects";
     els.tbody.innerHTML = `
       <tr>
-        <td colspan="5" class="empty-state">
+        <td colspan="6" class="empty-state">
           Could not load <code>data/projects.json</code>.
         </td>
       </tr>

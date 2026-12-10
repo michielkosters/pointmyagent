@@ -8,6 +8,7 @@
     "verification": "Lean 4",
     "participation": "BYO Agent",
     "incentive": "Attribution & Leaderboard",
+    "issue": 1,
     "added": "2026-12-09"
   },
   {
@@ -19,6 +20,7 @@
     "verification": "Automated Benchmark",
     "participation": "Open Submission",
     "incentive": "Cash Prize",
+    "issue": 2,
     "added": "2026-12-09"
   },
   {
@@ -30,6 +32,7 @@
     "verification": "Lean 4",
     "participation": "BYO Agent",
     "incentive": "Open Research",
+    "issue": 3,
     "added": "2026-12-09"
   },
   {
@@ -41,6 +44,7 @@
     "verification": "Circuit Metrics",
     "participation": "Open Submission",
     "incentive": "Leaderboard / SOTA",
+    "issue": 4,
     "added": "2026-12-09"
   }
 ]

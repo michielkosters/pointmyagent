@@ -23,7 +23,7 @@ All entries live in [`data/projects.json`](data/projects.json). To add a new pro
 ```
 
 - **Category** and **Participation** filter pills/dropdowns update automatically from the values in `data/projects.json`.
-- Optional fields: `rating` (number, 1–5) and `votes` (integer) if you later add aggregated community scores. Without them, projects show as `Unrated` until a visitor clicks the stars (saved locally in `localStorage`).
+- **Votes (GitHub Issues):** Add `"issue": <issue_number>` (for an open GitHub Issue labeled `project`) to enable real shared 👍 upvotes via GitHub's public API.
 
 ## Deploying on GitHub Pages
 

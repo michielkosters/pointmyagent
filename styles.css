@@ -373,51 +373,35 @@ select {
   white-space: nowrap;
 }
 
-/* Rating */
-.rating-cell {
+/* Votes */
+.votes-cell {
   white-space: nowrap;
   text-align: right;
 }
 
-.rating-wrap {
+.vote-btn {
   display: inline-flex;
-  flex-direction: column;
-  align-items: flex-end;
-  gap: 0.2rem;
-}
-
-.stars {
-  display: inline-flex;
-  gap: 0.1rem;
-}
-
-.star-btn {
-  background: none;
-  border: none;
-  padding: 0 0.05rem;
-  font-size: 1rem;
-  line-height: 1;
-  cursor: pointer;
-  color: var(--star-idle);
-  transition: transform 0.1s ease, color 0.1s ease;
-}
-
-.star-btn.filled {
-  color: var(--star-active);
-}
-
-.star-btn:hover {
-  transform: scale(1.15);
-}
-
-.rating-score {
-  font-size: 0.78rem;
-  color: var(--text-muted);
-}
-
-.rating-score strong {
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.3rem 0.65rem;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--surface);
   color: var(--text);
+  font-size: 0.82rem;
   font-weight: 600;
+  text-decoration: none;
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+
+.vote-btn:hover {
+  border-color: var(--border-strong);
+  background: var(--pill-bg);
+}
+
+.vote-muted {
+  color: var(--text-muted);
+  font-size: 0.82rem;
 }
 
 .empty-state {
@@ -482,5 +466,10 @@ select {
     font-size: 0.78rem;
     font-weight: 600;
     color: var(--text-muted);
+  }
+
+  .votes-cell {
+    text-align: left;
+    margin-top: 0.25rem;
   }
 }
