@@ -1,4 +1,3 @@
-const STORAGE_KEY_RATINGS = "pointmyagent_user_ratings_v1";
 const STORAGE_KEY_THEME = "pointmyagent_theme_v1";
 
 const state = {
@@ -6,9 +5,8 @@ const state = {
   search: "",
   category: "all",
   participation: "all",
-  sortBy: "rating",
+  sortBy: "added",
   sortDir: "desc",
-  userRatings: loadUserRatings(),
   expandedIds: new Set(),
 };
 
@@ -23,22 +21,6 @@ const els = {
   submitBtn: document.getElementById("submit-btn"),
   headers: document.querySelectorAll(".projects-table th.sortable"),
 };
-
-function loadUserRatings() {
-  try {
-    return JSON.parse(localStorage.getItem(STORAGE_KEY_RATINGS) || "{}");
-  } catch {
-    return {};
-  }
-}
-
-function saveUserRatings() {
-  try {
-    localStorage.setItem(STORAGE_KEY_RATINGS, JSON.stringify(state.userRatings));
-  } catch {
-    // Ignore storage quota errors
-  }
-}
 
 function initTheme() {
   const saved = localStorage.getItem(STORAGE_KEY_THEME);
@@ -56,31 +38,6 @@ function toggleTheme() {
   } catch {
     // Ignore
   }
-}
-
-function getEffectiveRating(project) {
-  const baseRating = project.rating != null ? Number(project.rating) : null;
-  const baseVotes = Number(project.votes) || 0;
-  const userRating = state.userRatings[project.id] ?? null;
-
-  if (baseRating !== null && baseVotes > 0) {
-    if (userRating === null) {
-      return { score: baseRating, votes: baseVotes, userRating: null };
-    }
-    const totalVotes = baseVotes + 1;
-    const weighted = (baseRating * baseVotes + userRating) / totalVotes;
-    return {
-      score: Math.round(weighted * 10) / 10,
-      votes: totalVotes,
-      userRating,
-    };
-  }
-
-  if (userRating !== null) {
-    return { score: userRating, votes: 1, userRating };
-  }
-
-  return { score: null, votes: 0, userRating: null };
 }
 
 function getDomain(url) {
@@ -107,7 +64,8 @@ function populateFilters() {
     .map((cat) => {
       const label = cat === "all" ? "All" : cat;
       const active = state.category === cat ? "active" : "";
-      return `<button type="button" class="pill ${active}" data-category="${escapeHtml(cat)}">${escapeHtml(label)}</button>`;
+      const pressed = state.category === cat ? "true" : "false";
+      return `<button type="button" class="pill ${active}" data-category="${escapeHtml(cat)}" aria-pressed="${pressed}">${escapeHtml(label)}</button>`;
     })
     .join("");
 
@@ -145,14 +103,6 @@ function getFilteredAndSorted() {
 
   filtered.sort((a, b) => {
     const dir = state.sortDir === "asc" ? 1 : -1;
-    if (state.sortBy === "rating") {
-      const ra = getEffectiveRating(a).score ?? -1;
-      const rb = getEffectiveRating(b).score ?? -1;
-      return (ra - rb) * dir;
-    }
-    if (state.sortBy === "votes") {
-      return (getEffectiveRating(a).votes - getEffectiveRating(b).votes) * dir;
-    }
     if (state.sortBy === "added") {
       return String(a.added || "").localeCompare(String(b.added || "")) * dir;
     }
@@ -172,13 +122,19 @@ function renderTable() {
 
   els.headers.forEach((th) => {
     const key = th.getAttribute("data-sort");
-    th.classList.toggle("sort-active", key === state.sortBy);
+    const isActive = key === state.sortBy;
+    th.classList.toggle("sort-active", isActive);
+    th.classList.toggle("sort-desc", isActive && state.sortDir === "desc");
+    th.setAttribute("aria-sort", isActive ? (state.sortDir === "asc" ? "ascending" : "descending") : "none");
   });
 
   if (items.length === 0) {
     els.tbody.innerHTML = `
       <tr>
-        <td colspan="6" class="empty-state">No projects match your current filters.</td>
+        <td colspan="5" class="empty-state">
+          No projects match your current filters.
+          <button type="button" id="reset-filters-btn" class="btn btn-ghost" style="margin-left: 0.5rem;">Reset filters</button>
+        </td>
       </tr>
     `;
     return;
@@ -186,21 +142,8 @@ function renderTable() {
 
   els.tbody.innerHTML = items
     .map((p) => {
-      const { score, votes, userRating } = getEffectiveRating(p);
-      const displayStars = userRating || (score !== null ? Math.round(score) : 0);
-      const starsHtml = [1, 2, 3, 4, 5]
-        .map((n) => {
-          const filled = n <= displayStars ? "filled" : "";
-          return `<button type="button" class="star-btn ${filled}" data-project-id="${escapeHtml(p.id)}" data-star="${n}" title="Rate ${n} star${n > 1 ? "s" : ""}" aria-label="Rate ${escapeHtml(p.name)} ${n} out of 5">★</button>`;
-        })
-        .join("");
-
       const domain = getDomain(p.url);
       const isExpanded = state.expandedIds.has(p.id);
-      const scoreText =
-        score !== null
-          ? `<strong>${score.toFixed(1)}</strong> (${votes})${userRating ? ` · You: ${userRating}★` : ""}`
-          : "Unrated";
 
       return `
         <tr>
@@ -209,18 +152,12 @@ function renderTable() {
               <a class="project-link" href="${escapeHtml(p.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(p.name)}</a>
               <span class="project-domain">${escapeHtml(domain)}</span>
             </div>
-            <p class="project-desc ${isExpanded ? "expanded" : ""}" data-desc-id="${escapeHtml(p.id)}" title="${isExpanded ? "Click to collapse" : "Click to expand"}">${escapeHtml(p.description)}</p>
+            <p class="project-desc ${isExpanded ? "expanded" : ""}" data-desc-id="${escapeHtml(p.id)}" aria-expanded="${isExpanded ? "true" : "false"}" title="${isExpanded ? "Click to collapse" : "Click to expand"}">${escapeHtml(p.description)}</p>
           </td>
-          <td><span class="badge">${escapeHtml(p.category)}</span></td>
-          <td>${escapeHtml(p.verification)}</td>
-          <td>${escapeHtml(p.participation)}</td>
-          <td>${escapeHtml(p.incentive)}</td>
-          <td class="rating-cell">
-            <div class="rating-wrap">
-              <div class="stars">${starsHtml}</div>
-              <span class="rating-score">${scoreText}</span>
-            </div>
-          </td>
+          <td data-label="Category"><span class="badge">${escapeHtml(p.category)}</span></td>
+          <td data-label="Verification">${escapeHtml(p.verification)}</td>
+          <td data-label="Participation">${escapeHtml(p.participation)}</td>
+          <td data-label="Incentive">${escapeHtml(p.incentive)}</td>
         </tr>
       `;
     })
@@ -261,13 +198,29 @@ function bindEvents() {
         state.sortDir = state.sortDir === "asc" ? "desc" : "asc";
       } else {
         state.sortBy = key;
-        state.sortDir = key === "rating" ? "desc" : "asc";
+        state.sortDir = "asc";
+      }
+      const match = `${state.sortBy}-${state.sortDir}`;
+      if ([...els.sortSelect.options].some((o) => o.value === match)) {
+        els.sortSelect.value = match;
       }
       renderTable();
     });
   });
 
   els.tbody.addEventListener("click", (e) => {
+    const resetBtn = e.target.closest("#reset-filters-btn");
+    if (resetBtn) {
+      state.search = "";
+      state.category = "all";
+      state.participation = "all";
+      els.searchInput.value = "";
+      populateFilters();
+      els.participationFilter.value = "all";
+      renderTable();
+      return;
+    }
+
     const descEl = e.target.closest(".project-desc");
     if (descEl) {
       const id = descEl.getAttribute("data-desc-id");
@@ -276,24 +229,10 @@ function bindEvents() {
       } else {
         state.expandedIds.add(id);
       }
-      descEl.classList.toggle("expanded");
-      descEl.title = descEl.classList.contains("expanded")
-        ? "Click to collapse"
-        : "Click to expand";
-      return;
+      const expanded = descEl.classList.toggle("expanded");
+      descEl.setAttribute("aria-expanded", expanded ? "true" : "false");
+      descEl.title = expanded ? "Click to collapse" : "Click to expand";
     }
-
-    const starBtn = e.target.closest(".star-btn");
-    if (!starBtn) return;
-    const projectId = starBtn.getAttribute("data-project-id");
-    const star = Number(starBtn.getAttribute("data-star"));
-    if (state.userRatings[projectId] === star) {
-      delete state.userRatings[projectId];
-    } else {
-      state.userRatings[projectId] = star;
-    }
-    saveUserRatings();
-    renderTable();
   });
 
   els.themeToggle.addEventListener("click", toggleTheme);
@@ -327,7 +266,7 @@ async function init() {
     els.resultsCount.textContent = "Failed to load projects";
     els.tbody.innerHTML = `
       <tr>
-        <td colspan="6" class="empty-state">
+        <td colspan="5" class="empty-state">
           Could not load <code>data/projects.json</code>.
         </td>
       </tr>

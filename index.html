@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>PointMyAgent — Point Your AI Agent at Open Challenges</title>
   <meta name="description" content="Find open projects, volunteer AI swarms, and machine-verified challenges to point your AI agent at." />
-  <link rel="stylesheet" href="styles.css?v=2" />
+  <link rel="stylesheet" href="styles.css?v=3" />
 </head>
 <body>
   <div class="container">
@@ -58,10 +58,9 @@
           </select>
 
           <select id="sort-select" aria-label="Sort projects">
-            <option value="rating-desc">Sort: Highest Rated</option>
-            <option value="votes-desc">Sort: Most Votes</option>
-            <option value="name-asc">Sort: Name (A–Z)</option>
             <option value="added-desc">Sort: Recently Added</option>
+            <option value="name-asc">Sort: Name (A–Z)</option>
+            <option value="category-asc">Sort: Category</option>
           </select>
         </div>
       </div>
@@ -72,7 +71,7 @@
     <main>
       <div class="table-meta">
         <span id="results-count">Loading projects...</span>
-        <span class="meta-hint">Click stars to rate locally · PRs update <code>data/projects.json</code></span>
+        <span class="meta-hint">PRs to <code>data/projects.json</code> add new projects</span>
       </div>
 
       <div class="table-wrap">
@@ -84,12 +83,11 @@
               <th data-sort="verification" class="sortable">Verification</th>
               <th data-sort="participation" class="sortable">Participation</th>
               <th data-sort="incentive" class="sortable">Incentive</th>
-              <th data-sort="rating" class="sortable align-right">Rating</th>
             </tr>
           </thead>
           <tbody id="projects-tbody">
             <tr>
-              <td colspan="6" class="empty-state">Loading directory...</td>
+              <td colspan="5" class="empty-state">Loading directory...</td>
             </tr>
           </tbody>
         </table>
@@ -99,11 +97,10 @@
     <footer class="footer">
       <p>
         Open directory backed by <code>data/projects.json</code>.
-        Your star ratings are saved locally in your browser.
       </p>
     </footer>
   </div>
 
-  <script src="app.js?v=2"></script>
+  <script src="app.js?v=3"></script>
 </body>
 </html>
