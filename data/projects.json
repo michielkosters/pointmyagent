@@ -46,5 +46,17 @@
     "incentive": "Leaderboard / SOTA",
     "issue": 4,
     "added": "2026-12-09"
+  },
+  {
+    "id": "iwls-2027-contest",
+    "name": "IWLS 2027 Programming Contest",
+    "url": "https://www.iwls.org/iwls2027/",
+    "description": "Logic synthesis contest optimizing area-delay Pareto curves for 100 multi-output Boolean functions using AOI/OAI gate networks and a transistor-level cost model.",
+    "category": "Hardware & Circuits",
+    "verification": "Circuit Metrics",
+    "participation": "Open Submission",
+    "incentive": "Contest / Ranking",
+    "issue": 5,
+    "added": "2026-12-09"
   }
 ]
