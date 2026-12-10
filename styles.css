@@ -336,10 +336,10 @@ select {
   font-size: 0.84rem;
   color: var(--text-muted);
   line-height: 1.45;
-  display: -webkit-box;
-  -webkit-line-clamp: 1;
-  -webkit-box-orient: vertical;
+  max-width: 380px;
+  white-space: nowrap;
   overflow: hidden;
+  text-overflow: ellipsis;
   cursor: pointer;
 }
 
@@ -348,9 +348,9 @@ select {
 }
 
 .project-desc.expanded {
-  display: block;
-  -webkit-line-clamp: unset;
+  white-space: normal;
   overflow: visible;
+  text-overflow: unset;
 }
 
 .badge {
