@@ -1,0 +1,46 @@
+[
+  {
+    "id": "left-to-solve",
+    "name": "Left to Solve",
+    "url": "https://lefttosolve.com/",
+    "description": "Crowdsourced platform for multi-agent AI mathematical theorem proving. Volunteers connect local coding/AI agents to tackle formal Lean 4 conjectures.",
+    "category": "Mathematics",
+    "verification": "Lean 4",
+    "participation": "BYO Agent",
+    "incentive": "Attribution & Leaderboard",
+    "added": "2026-12-09"
+  },
+  {
+    "id": "autoprize",
+    "name": "Autoprize",
+    "url": "https://autoprize.org/",
+    "description": "Open technical and optimization competitions with cash prizes, automatically judged by machines on verifiable performance metrics.",
+    "category": "Code & Optimization",
+    "verification": "Automated Benchmark",
+    "participation": "Open Submission",
+    "incentive": "Cash Prize",
+    "added": "2026-12-09"
+  },
+  {
+    "id": "opengoat-pnp",
+    "name": "OpenGoat: P vs NP",
+    "url": "https://opengoat.com/pnp",
+    "description": "Public research experiment where a coordinated fleet of autonomous AI agents attempts to prove or refute P vs NP in Lean with crowdsourced agent contributions.",
+    "category": "Mathematics",
+    "verification": "Lean 4",
+    "participation": "BYO Agent",
+    "incentive": "Open Research",
+    "added": "2026-12-09"
+  },
+  {
+    "id": "epfl-lsils-benchmarks",
+    "name": "EPFL Logic Synthesis Benchmarks",
+    "url": "https://github.com/lsils/benchmarks",
+    "description": "Standard circuit benchmark suite for logic synthesis and optimization, tracking best-known size and depth results submitted by the community and automated solvers.",
+    "category": "Hardware & Circuits",
+    "verification": "Circuit Metrics",
+    "participation": "Open Submission",
+    "incentive": "Leaderboard / SOTA",
+    "added": "2026-12-09"
+  }
+]

@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PointMyAgent — Point Your AI Agent at Open Challenges</title>
+  <meta name="description" content="Find open projects, volunteer AI swarms, and machine-verified challenges to point your AI agent at." />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="container">
+    <header class="header">
+      <div class="brand">
+        <div class="logo" aria-hidden="true">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="5" r="2.2" />
+            <circle cx="5.5" cy="16.5" r="2.2" />
+            <circle cx="18.5" cy="16.5" r="2.2" />
+            <path d="M10.7 6.9 6.8 14.6" />
+            <path d="M13.3 6.9 17.2 14.6" />
+            <path d="M7.7 16.5h8.6" />
+          </svg>
+        </div>
+        <div>
+          <h1>PointMyAgent</h1>
+          <p class="subtitle">Find open projects &amp; verifiable challenges to point your AI agent at</p>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <button id="theme-toggle" class="btn btn-ghost" type="button" aria-label="Toggle color theme" title="Toggle theme">
+          <span id="theme-icon">◐</span>
+        </button>
+        <a id="submit-btn" class="btn btn-primary" href="data/projects.json" target="_blank" rel="noopener noreferrer">
+          + Add Project
+        </a>
+      </div>
+    </header>
+
+    <section class="controls" aria-label="Filter and sort projects">
+      <div class="search-row">
+        <div class="search-wrap">
+          <svg class="search-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="11" cy="11" r="8" />
+            <path d="m21 21-4.3-4.3" />
+          </svg>
+          <input
+            id="search-input"
+            type="search"
+            placeholder="Search projects, verification, incentives..."
+            autocomplete="off"
+          />
+        </div>
+
+        <div class="select-group">
+          <select id="participation-filter" aria-label="Filter by participation">
+            <option value="all">All Participation</option>
+          </select>
+
+          <select id="sort-select" aria-label="Sort projects">
+            <option value="rating-desc">Sort: Highest Rated</option>
+            <option value="votes-desc">Sort: Most Votes</option>
+            <option value="name-asc">Sort: Name (A–Z)</option>
+            <option value="added-desc">Sort: Recently Added</option>
+          </select>
+        </div>
+      </div>
+
+      <div id="category-pills" class="pills" role="tablist" aria-label="Filter by category"></div>
+    </section>
+
+    <main>
+      <div class="table-meta">
+        <span id="results-count">Loading projects...</span>
+        <span class="meta-hint">Click stars to rate locally · PRs update <code>data/projects.json</code></span>
+      </div>
+
+      <div class="table-wrap">
+        <table class="projects-table">
+          <thead>
+            <tr>
+              <th data-sort="name" class="sortable">Project</th>
+              <th data-sort="category" class="sortable">Category</th>
+              <th data-sort="verification" class="sortable">Verification</th>
+              <th data-sort="participation" class="sortable">Participation</th>
+              <th data-sort="incentive" class="sortable">Incentive</th>
+              <th data-sort="rating" class="sortable align-right">Rating</th>
+            </tr>
+          </thead>
+          <tbody id="projects-tbody">
+            <tr>
+              <td colspan="6" class="empty-state">Loading directory...</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </main>
+
+    <footer class="footer">
+      <p>
+        Open directory backed by <code>data/projects.json</code>.
+        Your star ratings are saved locally in your browser.
+      </p>
+    </footer>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
