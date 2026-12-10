@@ -107,8 +107,8 @@ function getFilteredAndSorted() {
   filtered.sort((a, b) => {
     const dir = state.sortDir === "asc" ? 1 : -1;
     if (state.sortBy === "votes") {
-      const va = a.issue ? (state.issueVotes[a.issue] ?? -1) : -1;
-      const vb = b.issue ? (state.issueVotes[b.issue] ?? -1) : -1;
+      const va = getProjectVotes(a) ?? -1;
+      const vb = getProjectVotes(b) ?? -1;
       return (va - vb) * dir;
     }
     if (state.sortBy === "added") {
@@ -156,9 +156,9 @@ function renderTable() {
       let votesHtml = `<span class="vote-muted">—</span>`;
       if (p.issue) {
         const issueUrl = `https://github.com/${repo}/issues/${p.issue}`;
-        const count = state.issueVotes[p.issue];
-        const label = state.votesLoaded && count !== undefined ? count : "Vote";
-        votesHtml = `<a class="vote-btn" href="${escapeHtml(issueUrl)}" target="_blank" rel="noopener noreferrer" title="Upvote with 👍 on GitHub Issue #${escapeHtml(p.issue)}">👍 <span>${escapeHtml(label)}</span></a>`;
+        const count = getProjectVotes(p);
+        const label = state.votesLoaded && count !== null ? count : "Vote";
+        votesHtml = `<a class="vote-btn" href="${escapeHtml(issueUrl)}" target="_blank" rel="noopener noreferrer" title="Open GitHub Issue #${escapeHtml(p.issue)} and react 👍 to vote">👍 <span>${escapeHtml(label)}</span></a>`;
       }
 
       return `
@@ -264,7 +264,16 @@ function getGitHubRepoSlug() {
   return `${owner}/${repo}`;
 }
 
+function getProjectVotes(project) {
+  if (!project.issue) return null;
+  const info = state.issueVotes[project.issue];
+  if (!info) return null;
+  if (info.title !== project.name) return null;
+  return info.votes;
+}
+
 async function fetchIssueVotes(repo) {
+  const owner = repo.split("/")[0];
   try {
     const res = await fetch(
       `https://api.github.com/repos/${repo}/issues?labels=project&state=open&per_page=100`,
@@ -273,9 +282,13 @@ async function fetchIssueVotes(repo) {
     if (!res.ok) return;
     const issues = await res.json();
     for (const issue of issues) {
-      if (issue && typeof issue.number === "number") {
-        state.issueVotes[issue.number] = issue.reactions?.["+1"] ?? 0;
-      }
+      if (!issue || typeof issue.number !== "number") continue;
+      const author = issue.user?.login;
+      if (author !== owner && author !== "github-actions[bot]") continue;
+      state.issueVotes[issue.number] = {
+        votes: issue.reactions?.["+1"] ?? 0,
+        title: issue.title,
+      };
     }
     state.votesLoaded = true;
   } catch {

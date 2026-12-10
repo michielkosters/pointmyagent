@@ -1,0 +1,41 @@
+name: Validate projects.json
+
+on:
+  pull_request:
+    paths:
+      - "data/projects.json"
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate schema and prevent duplicate issue links
+        run: |
+          python3 - <<'EOF'
+          import json, sys
+
+          with open("data/projects.json", "r", encoding="utf-8") as f:
+              projects = json.load(f)
+
+          if not isinstance(projects, list):
+              sys.exit("data/projects.json must be a JSON array")
+
+          seen_ids, seen_urls, seen_issues = set(), set(), set()
+          for i, p in enumerate(projects):
+              for req in ("id", "name", "url", "description", "category", "verification", "participation", "incentive"):
+                  if not p.get(req):
+                      sys.exit(f"Entry {i} missing required field: {req}")
+              if p["id"] in seen_ids:
+                  sys.exit(f"Duplicate id: {p['id']}")
+              seen_ids.add(p["id"])
+              if p["url"] in seen_urls:
+                  sys.exit(f"Duplicate url: {p['url']}")
+              seen_urls.add(p["url"])
+              if "issue" in p and p["issue"] is not None:
+                  if p["issue"] in seen_issues:
+                      sys.exit(f"Duplicate issue number: {p['issue']}")
+                  seen_issues.add(p["issue"])
+
+          print(f"Validated {len(projects)} projects successfully.")
+          EOF
