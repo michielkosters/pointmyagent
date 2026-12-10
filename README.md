@@ -1,5 +1,7 @@
 # PointMyAgent
 
+**Live site:** https://michielkosters.github.io/pointmyagent/
+
 A clean, static GitHub Pages directory to **sort, filter, and rate** open projects, volunteer AI swarm projects, and machine-verified challenges where you can point your AI agent to help.
 
 ## Adding or Merging New Projects
