@@ -163,6 +163,7 @@ function renderTable() {
 
       return `
         <tr>
+          <td class="votes-cell" data-label="Votes">${votesHtml}</td>
           <td class="project-cell">
             <div class="project-title-row">
               <a class="project-link" href="${escapeHtml(p.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(p.name)}</a>
@@ -174,7 +175,6 @@ function renderTable() {
           <td data-label="Verification">${escapeHtml(p.verification)}</td>
           <td data-label="Participation">${escapeHtml(p.participation)}</td>
           <td data-label="Incentive">${escapeHtml(p.incentive)}</td>
-          <td class="votes-cell" data-label="Votes">${votesHtml}</td>
         </tr>
       `;
     })

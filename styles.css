@@ -262,7 +262,7 @@ select {
 }
 
 .projects-table th {
-  padding: 0.8rem 1rem;
+  padding: 0.75rem 0.8rem;
   font-size: 0.76rem;
   font-weight: 600;
   text-transform: uppercase;
@@ -295,7 +295,7 @@ select {
 }
 
 .projects-table td {
-  padding: 1rem;
+  padding: 0.9rem 0.8rem;
   border-bottom: 1px solid var(--border);
   vertical-align: top;
 }
@@ -313,8 +313,8 @@ select {
 }
 
 .project-cell {
-  min-width: 280px;
-  max-width: 440px;
+  min-width: 210px;
+  max-width: 380px;
 }
 
 .project-title-row {
@@ -376,7 +376,8 @@ select {
 /* Votes */
 .votes-cell {
   white-space: nowrap;
-  text-align: right;
+  text-align: left;
+  width: 1%;
 }
 
 .vote-btn {
@@ -420,7 +421,7 @@ select {
   text-align: center;
 }
 
-@media (max-width: 720px) {
+@media (max-width: 860px) {
   .container {
     padding: 1.5rem 0.9rem 2rem;
   }
