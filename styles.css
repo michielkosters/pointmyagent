@@ -336,6 +336,21 @@ select {
   font-size: 0.84rem;
   color: var(--text-muted);
   line-height: 1.45;
+  display: -webkit-box;
+  -webkit-line-clamp: 1;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  cursor: pointer;
+}
+
+.project-desc:hover {
+  color: var(--text);
+}
+
+.project-desc.expanded {
+  display: block;
+  -webkit-line-clamp: unset;
+  overflow: visible;
 }
 
 .badge {

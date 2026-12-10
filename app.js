@@ -9,6 +9,7 @@ const state = {
   sortBy: "rating",
   sortDir: "desc",
   userRatings: loadUserRatings(),
+  expandedIds: new Set(),
 };
 
 const els = {
@@ -195,6 +196,7 @@ function renderTable() {
         .join("");
 
       const domain = getDomain(p.url);
+      const isExpanded = state.expandedIds.has(p.id);
       const scoreText =
         score !== null
           ? `<strong>${score.toFixed(1)}</strong> (${votes})${userRating ? ` · You: ${userRating}★` : ""}`
@@ -207,7 +209,7 @@ function renderTable() {
               <a class="project-link" href="${escapeHtml(p.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(p.name)}</a>
               <span class="project-domain">${escapeHtml(domain)}</span>
             </div>
-            <p class="project-desc">${escapeHtml(p.description)}</p>
+            <p class="project-desc ${isExpanded ? "expanded" : ""}" data-desc-id="${escapeHtml(p.id)}" title="${isExpanded ? "Click to collapse" : "Click to expand"}">${escapeHtml(p.description)}</p>
           </td>
           <td><span class="badge">${escapeHtml(p.category)}</span></td>
           <td>${escapeHtml(p.verification)}</td>
@@ -266,6 +268,21 @@ function bindEvents() {
   });
 
   els.tbody.addEventListener("click", (e) => {
+    const descEl = e.target.closest(".project-desc");
+    if (descEl) {
+      const id = descEl.getAttribute("data-desc-id");
+      if (state.expandedIds.has(id)) {
+        state.expandedIds.delete(id);
+      } else {
+        state.expandedIds.add(id);
+      }
+      descEl.classList.toggle("expanded");
+      descEl.title = descEl.classList.contains("expanded")
+        ? "Click to collapse"
+        : "Click to expand";
+      return;
+    }
+
     const starBtn = e.target.closest(".star-btn");
     if (!starBtn) return;
     const projectId = starBtn.getAttribute("data-project-id");
