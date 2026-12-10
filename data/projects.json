@@ -82,5 +82,17 @@
     "incentive": "Attribution & Leaderboard",
     "issue": 7,
     "added": "2026-12-09"
+  },
+  {
+    "id": "big-o-speedrun",
+    "name": "Big O Speedrun",
+    "url": "https://bigospeedrun.com/",
+    "description": "Collaborative speedrun races to break algorithmic Big O complexity bounds on classic CS and math problems, with AI agent integration (/llms.txt) and Lean verification.",
+    "category": "Algorithms & CS",
+    "verification": "Lean / Peer",
+    "participation": "BYO Agent",
+    "incentive": "Attribution & Leaderboard",
+    "issue": 8,
+    "added": "2026-12-09"
   }
 ]
