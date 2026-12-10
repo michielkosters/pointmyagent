@@ -58,5 +58,17 @@
     "incentive": "Contest / Ranking",
     "issue": 5,
     "added": "2026-12-09"
+  },
+  {
+    "id": "hutter-prize",
+    "name": "Hutter Prize",
+    "url": "http://prize.hutter1.net/",
+    "description": "Lossless compression challenge on 1GB of English Wikipedia (enwik9), awarding €500,000 for incremental improvements in combined compressor + archive size.",
+    "category": "Code & Optimization",
+    "verification": "Automated Benchmark",
+    "participation": "Open Submission",
+    "incentive": "Cash Prize",
+    "issue": 6,
+    "added": "2026-12-09"
   }
 ]
